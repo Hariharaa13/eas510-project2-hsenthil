@@ -1,0 +1,14 @@
+SEED = 510
+PREDICTOR_SEED_OFFSET = 1000000
+GAMES = {'rps': 3, 'odds_evens': 2}
+STRATEGIES = ('random', 'biased', 'cycle', 'switch')
+SESSIONS_PER_STRATEGY = 3
+ROUNDS = 300
+WARMUP = 30
+LAGS = 3
+FREQUENCY_WINDOW = 10
+TRAIN_WINDOW = 100
+RETRAIN_EVERY = 10
+LOGISTIC_C = 1.0
+TREE_MAX_DEPTH = 4
+METHODS = ('random', 'frequency', 'logistic', 'tree')
