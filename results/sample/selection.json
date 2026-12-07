@@ -1,0 +1,9 @@
+{
+  "criterion": "Equal-weight mean accuracy across games and protocols on synthetic validation only",
+  "scores": {
+    "logistic100": 0.7458333333333332,
+    "logistic30": 0.7472222222222222
+  },
+  "selected": "logistic30",
+  "tie_rule": "Prefer logistic100"
+}

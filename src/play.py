@@ -6,8 +6,8 @@ import config as C
 from src.models import Rival,counter,outcome
 
 def play(game,method):
-    labels=['Rock','Paper','Scissors'] if game=='rps' else ['Even (2 fingers)','Odd (1 finger)']
-    print('RPS' if game=='rps' else 'Odds and Evens: AI owns EVEN sum; you own ODD sum.')
+    labels=['Left','Centre','Right'] if game=='penalty' else ['Rock','Paper','Scissors'] if game=='rps' else ['Even (2 fingers)','Odd (1 finger)']
+    print('Penalty: shoot left, centre or right; matching AI dive means a save.' if game=='penalty' else 'RPS' if game=='rps' else 'Odds and Evens: AI owns EVEN sum; you own ODD sum.')
     print(' | '.join(f'{i}: {label}' for i,label in enumerate(labels)))
     print('q: quit. Computer commits before input. First 30 rounds are random.')
     rival=Rival(method,C.GAMES[game]);history=[]

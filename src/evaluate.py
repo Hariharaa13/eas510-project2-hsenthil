@@ -49,16 +49,18 @@ def run(data_path,output_dir):
                 if r['game']==game and r['method']==method:cm[r['actual'],r['prediction']]+=1
             confusions[f'{game}/{method}']=cm.tolist()
     (output/'confusion_matrices.json').write_text(json.dumps(confusions,indent=2)+'\n')
-    fig,axes=plt.subplots(1,2,figsize=(11,4),sharey=True)
-    for ax,(game,k) in zip(axes,C.GAMES.items()):
+    games={game:C.GAMES[game] for game in C.GAMES if any(r['game']==game for r in records)}
+    fig,axes=plt.subplots(1,len(games),figsize=(5.5*len(games),4),sharey=True,squeeze=False)
+    axes=axes.ravel()
+    for ax,(game,k) in zip(axes,games.items()):
         for mi,method in enumerate(C.METHODS):
             values=[next(r for r in summary if (r['game'],r['strategy'],r['method'])==(game,st,method)) for st in C.STRATEGIES]
             ax.bar(np.arange(4)+(mi-1.5)*.19,[r['win_rate_mean'] for r in values],.18,yerr=[r['win_rate_sd'] for r in values],capsize=2,label=method,color=['#94a3b8','#e69f00','#0072b2','#009e73'][mi])
         ax.axhline(1/k,color='#555555',linestyle='--',linewidth=1)
         ax.set_xticks(range(4),C.STRATEGIES);ax.set_ylim(0,1.08)
-        ax.set_title('Rock-Paper-Scissors' if game=='rps' else 'Odds and Evens (AI = even)')
+        ax.set_title({'rps':'Rock-Paper-Scissors','odds_evens':'Odds and Evens (AI = even)','penalty':'Penalty Shootout (AI = keeper)'}[game])
         ax.set_ylabel('AI win rate (higher is better)')
-    axes[1].legend(fontsize=8)
+    axes[-1].legend(fontsize=8)
     fig.suptitle('Synthetic development results | bars: mean; whiskers: session SD')
     fig.tight_layout();fig.savefig(output/'comparison.png',dpi=160);plt.close(fig)
     manifest=dict(status='PRELIMINARY DEVELOPMENT RESULTS; NOT FINAL HELD-OUT TEST',configuration={key:getattr(C,key) for key in dir(C) if key.isupper()},data_audit=audit,python=sys.version,platform=platform.platform(),numpy=np.__version__,sklearn=sklearn.__version__,matplotlib=matplotlib.__version__,elapsed_seconds=round(time.perf_counter()-started,3),evaluated_rounds_per_session=C.ROUNDS-C.WARMUP,sample_and_full='Entire current development experiment is bundled; no separate full mode.')

@@ -1,10 +1,42 @@
 {
-  "status": "PRELIMINARY DEVELOPMENT RESULTS; NOT FINAL HELD-OUT TEST",
   "configuration": {
+    "FINAL_SPLITS": {
+      "validation": [
+        710510,
+        2
+      ],
+      "test": [
+        910510,
+        3
+      ]
+    },
+    "FINAL_VARIANTS": {
+      "random": [
+        "random",
+        100
+      ],
+      "frequency": [
+        "frequency",
+        100
+      ],
+      "logistic100": [
+        "logistic",
+        100
+      ],
+      "tree100": [
+        "tree",
+        100
+      ],
+      "logistic30": [
+        "logistic",
+        30
+      ]
+    },
     "FREQUENCY_WINDOW": 10,
     "GAMES": {
       "rps": 3,
-      "odds_evens": 2
+      "odds_evens": 2,
+      "penalty": 3
     },
     "LAGS": 3,
     "LOGISTIC_C": 1.0,
@@ -18,6 +50,10 @@
     "RETRAIN_EVERY": 10,
     "ROUNDS": 300,
     "SEED": 510,
+    "SELECTION_CANDIDATES": [
+      "logistic100",
+      "logistic30"
+    ],
     "SESSIONS_PER_STRATEGY": 3,
     "STRATEGIES": [
       "random",
@@ -29,19 +65,34 @@
     "TREE_MAX_DEPTH": 4,
     "WARMUP": 30
   },
-  "data_audit": {
-    "rows_before": 7200,
-    "rows_after": 7200,
-    "removed": 0,
-    "sessions": 24,
-    "cleaning": "Validated moves and unique contiguous rounds; no rows removed."
+  "selection": {
+    "criterion": "Equal-weight mean accuracy across games and protocols on synthetic validation only",
+    "scores": {
+      "logistic100": 0.7458333333333332,
+      "logistic30": 0.7472222222222222
+    },
+    "selected": "logistic30",
+    "tie_rule": "Prefer logistic100"
   },
-  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
-  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "counts": {
+    "synthetic_validation_rows": 7200,
+    "synthetic_test_rows": 10800,
+    "human_rows": 700,
+    "human_sessions": 7,
+    "rows_removed": 0
+  },
+  "input_sha256": {
+    "synthetic_final.csv": "a71c6603f2e05e3317b4b84dc65cd7e239d6350871c91d486e5b7bea0cc77207",
+    "human.csv": "ec72ea59580276319e87ca4391c7c730a334d7202875c7af03b89b797a68bcf1"
+  },
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
   "numpy": "2.3.5",
   "sklearn": "1.8.0",
   "matplotlib": "3.10.8",
-  "elapsed_seconds": 4.833,
-  "evaluated_rounds_per_session": 270,
-  "sample_and_full": "Entire current development experiment is bundled; no separate full mode."
+  "elapsed_seconds": 36.107,
+  "sample_equals_full": true,
+  "human_status": "Exploratory; previously inspected; not a held-out human test",
+  "weighting": "Mean sessions within protocol, mean protocols within game, mean games for overall accuracy",
+  "live_replay": "All 700 original logistic100 predictions checked exactly"
 }

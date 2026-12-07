@@ -1,0 +1,10 @@
+{
+  "human_source": "Student uploaded manual gameplay; one participant",
+  "raw_sha256": "500eb87f1cc3b5c79681ba51cd7f34146a31c7ba3d492af6f52d1d5a0bc1a858",
+  "rows_before": 700,
+  "rows_after": 700,
+  "cleaning": "No observations removed. Timestamps removed; random session IDs replaced with H01-H07 in original file order.",
+  "repeat": "Second Odds and Evens switch session intentionally repeated, confirmed by student; retained.",
+  "human_status": "Exploratory: aggregates were inspected before final comparison design.",
+  "synthetic_source": "Original seeded simulator, separate validation/test seeds; not human data."
+}

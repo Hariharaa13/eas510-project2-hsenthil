@@ -1,0 +1,20 @@
+{
+  "fresh_local_clone": true,
+  "new_venv": true,
+  "elapsed_seconds": 38.242,
+  "peak_rss_kib": 232260,
+  "peak_rss_mib": 226.82,
+  "metric_files_exact": [
+    "predictions.csv",
+    "session_metrics.csv",
+    "summary.csv",
+    "game_metrics.csv",
+    "adaptation.csv",
+    "selection.json",
+    "human_confusions.json"
+  ],
+  "tests_passed": 14,
+  "report_main_words": 3308,
+  "report_abstract_words": 202,
+  "scope": "Fresh local Git clone; remote GitHub upload/rendering not yet verified"
+}

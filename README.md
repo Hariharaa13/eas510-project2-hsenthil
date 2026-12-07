@@ -1,147 +1,130 @@
 # Can AI Learn My Next Move?
-## Rock-Paper-Scissors and Odds and Evens Rival
-**Hariharaa Sudan Senthil Murugan | UBIT: hsenthil | EAS 510**
 
-**Milestone snapshot, November 23, 2026. This is not the final submission.**
-[Working investigation report](report.md) | [Development log](DEVELOPMENT.md)
+**Hariharaa Sudan Senthil Murugan · hsenthil · EAS 510**
 
-The instructor requested a second game, so Odds and Evens is included.
-Question: can short-history classifiers exploit predictable move patterns, and
-how do they behave after the simulated player changes strategy?
+Adaptive prediction in Rock-Paper-Scissors, Odds and Evens, and Penalty Shootout.
+Read the [official final report](report.md), [verification record](VERIFICATION.md),
+and [development log](DEVELOPMENT.md).
 
-The package includes two terminal games, generated development data, two
-baselines, two classifiers, and genuine preliminary results. No human gameplay
-has been collected for the reported analysis. No final held-out evaluation or
-hyperparameter selection has been completed.
+The project compares random and frequency baselines with logistic regression,
+a depth-four decision tree, and a shorter logistic training window. Predictions
+use only past choices. The final experiment includes separately seeded synthetic
+validation/test sessions and an explicitly exploratory one-participant case study.
 
-## Setup and run (Python 3.12)
-Tested with Python 3.12.14 on Linux. Use Python 3.12 to avoid package incompatibility.
+## Run the complete experiment
 
-Windows PowerShell:
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-If activation is blocked, use `.\.venv\Scripts\python.exe` in place of `python` below.
+Tested on **Python 3.12.16, Linux x86_64**, CPU only. Python 3.12 is recommended.
+No extra system packages are needed when installing available Python wheels.
 
-Linux/macOS:
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-```
-Then, from the project folder:
-```bash
 python -m pip install -r requirements.txt
 python main.py
 ```
-The default command loads the bundled CSV, checks it, builds past-only features,
-fits models, evaluates predictions, prints metrics, and saves files under
-`results/sample/`. No downloads, accounts, credentials, API, GPU, or network are
-needed after installing dependencies. It does not simply replay stored results.
-The entire current development dataset is small and bundled, so no separate
-`--full` mode is currently required or implemented.
 
-## Play either game
-```bash
-python main.py --play rps
-python main.py --play odds_evens
+Windows PowerShell environment setup:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python main.py
 ```
-Enter the displayed numeric choices; `q` exits. The default opponent is a decision
-tree; use `--method logistic`, `--method random`, or `--method frequency` to change it.
-The AI commits before the input prompt. First 30 rounds are warm-up. Personal
-logs are written to `data/personal/`, excluded by `.gitignore`, and are not used by
-the default synthetic experiment. These games currently use a terminal, not a GUI.
 
-### Game rules
-RPS: 0 = rock, 1 = paper, 2 = scissors; the AI counters its predicted player move.
-Odds/Evens: each player chooses 1 or 2 fingers, represented as parity 1 (odd) or
-0 (even). AI owns an EVEN sum; the human owns an ODD sum. The model predicts the
-human's parity; choosing the same parity makes the sum even. This is binary
-classification, not an arbitrary prediction of the sum after seeing both hands.
-There are no draws in Odds/Evens. Neither game sees the current player choice
-before selecting its action.
+If PowerShell blocks activation, use `.\.venv\Scripts\python.exe` instead of
+`python` in both commands. The browser launcher is optional, not required to grade
+the experiment. Keep the downloaded CSV files out of version control until
+sanitized. The committed research copy is already stripped of timestamps.
 
-## Preliminary results
-AI win rate, higher is better; mean over three sessions per player type:
+The default sample **is the complete final experiment**; there is no separate
+`--full` mode and no external data download. After setup, all execution is offline,
+with no credentials, APIs, paid services or GPU. It performs real fitting and
+sequential evaluation. The first final run took about 46 seconds; allow roughly
+1–2 minutes on a comparable CPU. See VERIFICATION.md for clean-run memory/time.
 
-| Game | Player | Random | Frequency | Logistic | Tree |
-|---|---|---:|---:|---:|---:|
-| RPS | random | 34.0% | 33.6% | 32.1% | 33.1% |
-| RPS | biased | 31.7% | 80.0% | 80.0% | 76.4% |
-| RPS | cycle | 33.0% | 3.0% | 100.0% | 100.0% |
-| RPS | switch | 32.5% | 66.2% | 74.4% | 67.7% |
-| Odds/Evens | random | 48.5% | 49.3% | 49.6% | 52.5% |
-| Odds/Evens | biased | 48.0% | 80.6% | 80.5% | 77.4% |
-| Odds/Evens | cycle | 51.0% | 45.7% | 100.0% | 100.0% |
-| Odds/Evens | switch | 49.5% | 67.3% | 75.1% | 72.2% |
+## Expected results and files
 
-![Preliminary synthetic win rates, grouped by game and player strategy](results/sample/comparison.png)
+Results are overwritten in `results/sample/`. The validation choice should be
+`logistic30` (74.7222% validation macro accuracy versus 74.5833% for logistic100).
 
-These are development results on deliberately simple simulations. Perfect cycle
-performance does not establish strong performance against humans. The frequency
-baseline is weak on balanced cycles because of deterministic tie breaking and
-window/period alignment. On independent biased moves it matches or beats the ML
-models. This is useful evidence that more complexity is not always beneficial.
+| Method | Synthetic test macro accuracy | Human exploratory macro accuracy |
+|---|---:|---:|
+| Random | 38.9095% | 34.8810% |
+| Frequency | 50.3704% | 32.2619% |
+| Logistic100 | 73.0247% | 49.5238% |
+| Tree100 | 70.8539% | 53.8095% |
+| Logistic30 (selected) | 72.9218% | 51.4286% |
 
-## Data and evaluation
-`data/sample/moves.csv` contains 7,200 rows: 2 games x 4 strategies x 3 sessions x
-300 rounds. All data are generated in `src/data.py` for this project and may be
-redistributed with it. No third-party dataset or private records are included.
-There is one row per player choice. All rows pass validation; zero are removed.
+The mean gives equal weight to games and protocols, after averaging sessions within
+a protocol. The intentional extra parity session is retained without overweighting
+that condition. Human results are exploratory, not an untouched final test.
+The human player faced logistic100 live; other human results are offline replay.
 
-- Random: independent uniform moves.
-- Biased: 80% preferred move; remaining probability equally spread.
-- Cycle: deterministic cycling over all moves, with session-dependent phase.
-- Switch: preferred move changes at round index 150 (the 151st round).
+- [Selection](results/sample/selection.json): validation-only choice.
+- [Session metrics](results/sample/session_metrics.csv), [condition summaries](results/sample/summary.csv), and [game metrics](results/sample/game_metrics.csv).
+- [Per-round predictions](results/sample/predictions.csv): every scored decision.
+- [Adaptation metrics](results/sample/adaptation.csv): fixed switch windows.
+- [Manifest](results/sample/manifest.json): configuration, input hashes, versions and timing.
+- Four PNG figures and human confusion counts used in the report.
 
-All methods see the same sequences. The first 30 rounds are excluded from metrics.
-Each method is reset between sessions. For every later round, the algorithm
-predicts from earlier choices, scores against the current choice, and then adds
-that choice to history. This is an online predict-then-update development
-experiment, not a random train/test split. Retraining uses at most 100 recent
-labeled examples, every 10 rounds. Features use the last three choices (one-hot)
-and past-ten-round move proportions. Fixed settings are in `config.py`.
-Generator seeds and opponent seeds are disjoint. No hyperparameter tuning has
-been performed; final experiments will use new sessions after settings are frozen.
+Pinned-environment deterministic metrics should agree within `1e-12`; the clean
+reproduction checker verifies CSV contents. Timing and platform text naturally
+vary. Different library/BLAS environments can change borderline classifications;
+if that happens, record versions and investigate rather than silently rounding
+away a change. Same-machine checks do not guarantee bit-for-bit identity everywhere.
 
-## Evidence and expected outputs
-- [Summary means and session standard deviations](results/sample/summary.csv)
-- [Per-session metrics](results/sample/session_metrics.csv)
-- [Per-round predictions and outcomes](results/sample/rounds.csv)
-- [Confusion matrices: rows actual, columns predicted](results/sample/confusion_matrices.json)
-- [Configuration, environment, data audit, and runtime](results/sample/manifest.json)
+## Data and permissions
 
-There are 24 sessions, 270 scored rounds per session per method, and 25,920 saved
-prediction rows across all four methods. Accuracy equals win rate here because
-both counter policies win exactly when the player move was predicted correctly;
-these are not two independent measures. RPS additionally reports draw/loss rates.
-All methods report net score = win rate minus loss rate.
+`data/sample/synthetic_final.csv` contains 18,000 original simulated observations:
+7,200 validation and 10,800 test. Each split includes three games and four behavior
+families. Seeds and counts are configured in config.py. `data/sample/human.csv`
+contains all 700 participant-supplied manual gameplay observations, seven sessions
+from one student. No rows were removed. Timestamps were removed and session IDs
+replaced with H01–H07; the raw private upload is not bundled. See
+[data provenance](data/sample/provenance.json). No third-party dataset is used.
+Do not assume this permits collecting or publishing other people's gameplay.
 
-With the pinned environment and seeds, numeric CSV outputs should reproduce
-exactly on the tested machine. For other platforms, allow absolute rate variation
-up to 0.005 as a diagnostic tolerance; investigate larger differences. Runtime
-and platform metadata are not expected to match. The benchmark is small enough
-for CPU-only use with 8 GB RAM; see `VERIFICATION.md` for measured runtime/memory.
+All data are small and bundled; no sampling or reduced model separates the runnable
+example from the report. `data/sample/moves.csv` is the earlier milestone data and
+is not used by the final default pipeline. Historical results in `milestone/` are
+not final evidence. Report conclusions must be read with the stated one-person,
+fixed-sequence and shared-simulator-family limitations.
 
-## Tests and regeneration
+Regenerate the synthetic data deterministically and run again:
+
 ```bash
-python -m unittest discover -s tests -v
 python main.py --generate-data
 ```
-Regeneration deterministically overwrites the sample CSV and reruns the pipeline.
-Tests cover game rules, feature values, single-class fallback, future-data
-invariance, random-stream separation, and learnability of the synthetic cycle.
 
-## What remains
-Collect and label personal gameplay separately; choose model/window settings on
-development data; reserve new independent sessions for final evaluation; inspect
-adaptation before/after strategy changes; optionally add a button interface; finish
-the 2,500-3,500-word final `report.md`; test a fresh GitHub clone; submit its URL
-and final SHA by December 7. Maintain real development commits going forward.
+This never regenerates or overwrites human observations.
 
-## AI assistance
-ChatGPT/Codex assisted with code, tests, execution, debugging, documentation, and
-the milestone PDF. The current results were actually computed in the assistant's
-execution environment. The student still needs to run the package locally,
-review the code, and be able to explain the experiments. See the disclosure in
-`report.md`. This package does not claim the student already completed that review.
+## Optional play and tests
+
+```bash
+python main.py --ui
+python main.py --play penalty --method logistic
+python -m unittest discover -s tests -v
+```
+
+The local interface opens at http://127.0.0.1:8765 and saves new gameplay under
+`data/personal/` (ignored by Git). Its live opponent retains the original
+100-example logistic window, matching the collected study. It does not silently
+switch to the validation-selected replay model. [Collection instructions](COLLECTION.md)
+explain rules and data handling. The three games do not need to be played again
+to run the bundled experiment.
+
+## Layout and submission
+
+- `main.py`: one experiment/UI entry point.
+- `config.py`: seeds, feature settings, split settings, model variants.
+- `src/final_experiment.py`: data generation, validation, fitting, evaluation and figures.
+- `src/models.py`: features, predictors and game outcomes.
+- `src/webgame.py`, `web/`: local collection interface.
+- `tests/`: 14 checks, including rules, chronological features and validation selection.
+- `report.md`: official report; references and AI disclosure included.
+- `milestone/`: prior work retained as history.
+
+Use the existing repository: https://github.com/Hariharaa13/eas510-project2-hsenthil .
+The final Dropbox submission is the repository URL and **full SHA of the pushed
+commit**, not this ZIP. Read [SUBMIT.md](SUBMIT.md) for the final checks.
